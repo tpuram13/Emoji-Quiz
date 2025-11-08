@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hard – Guess the Movie</title>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #0b57d0; color: white; text-align: center; padding: 40px; }
+    .quiz { background: #ffffff22; border-radius: 12px; padding: 20px; margin: 25px auto; width: 350px; }
+    .emoji { font-size: 2rem; margin: 20px 0; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    button { background-color: #007bff; border: none; border-radius: 8px; color: white; padding: 10px; cursor: pointer; transition: 0.2s; font-size: 1rem; }
+    button:hover { background-color: #005fcc; }
+    .result { font-weight: bold; margin-top: 10px; min-height: 22px; }
+    .score { font-weight: bold; font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+
+<h1>🎬 Guess the Movie! (Hard)</h1>
+<p class="score">Score: <span id="score">0</span></p>
+
+<div class="quiz">
+  <div class="emoji" id="emoji">😡👧👧👧</div>
+  <div class="options" id="options"></div>
+  <div class="result" id="result"></div>
+  <button onclick="newMovie()">New Movie</button>
+</div>
+
+<script>
+  let score = 0;
+
+  const movies = [
+    {emoji: "😡👧👧👧", answer: "Mean Girls"},
+    {emoji: "🧌👸🐴", answer: "Shrek"},
+    {emoji: "👻🔫🏙️", answer: "Ghostbusters"},
+    {emoji: "🐘🎪🎭", answer: "Dumbo"},
+    {emoji: "🧑‍🌾🐷🐮", answer: "Charlotte’s Web"},
+    {emoji: "💍💎💔", answer: "The Proposal"},
+    {emoji: "🦈🌊🚤", answer: "Jaws"},
+    {emoji: "🧑‍🔬🧪💥", answer: "Flubber"},
+    {emoji: "👩‍🎤🎤💃", answer: "Mamma Mia!"},
+    {emoji: "🦸‍♀️🦸‍♂️👨‍👩‍👧", answer: "The Incredibles"}
+  ];
+
+  function updateScore() {
+    document.getElementById("score").textContent = String(score);
+  }
+
+  function newMovie() {
+    const randomMovie = movies[Math.floor(Math.random() * movies.length)];
+    document.getElementById("emoji").textContent = randomMovie.emoji;
+    document.getElementById("result").textContent = "";
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    const allAnswers = movies.map(m => m.answer);
+    const wrong = [];
+    while (wrong.length < 3) {
+      const pick = allAnswers[Math.floor(Math.random() * allAnswers.length)];
+      if (pick !== randomMovie.answer && !wrong.includes(pick)) wrong.push(pick);
+    }
+    const choices = [...wrong, randomMovie.answer].sort(() => Math.random() - 0.5);
+
+    choices.forEach(choice => {
+      const btn = document.createElement("button");
+      btn.textContent = choice;
+      btn.onclick = () => {
+        if (choice === randomMovie.answer) {
+          score++;
+          updateScore();
+          document.getElementById("result").textContent = "✅ Correct!";
+        } else {
+          document.getElementById("result").textContent = `❌ Nope! It was "${randomMovie.answer}".`;
+        }
+        document.querySelectorAll("button").forEach(b => (b.disabled = true));
+        document.querySelector("button[onclick='newMovie()']").disabled = false;
+      };
+      optionsDiv.appendChild(btn);
+    });
+  }
+
+  newMovie();
+  updateScore();
+</script>
+
+</body>
+</html>
